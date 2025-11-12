@@ -243,7 +243,7 @@ def compute_test_perplexity(model, test_data_loader):
     model.to(device)
 
     total_loss = 0.0
-    total_tokens = 0
+    total_samples = 0
 
     with torch.no_grad():
         for batch in test_data_loader:
@@ -254,15 +254,15 @@ def compute_test_perplexity(model, test_data_loader):
 
             batch_size = input_ids.size(0)
             total_loss += loss.item() * batch_size
-            total_tokens += batch_size
+            total_samples += batch_size
 
             del input_ids, attn_masks, outputs, loss
             torch.cuda.empty_cache()
 
-    if total_tokens == 0:
+    if total_samples == 0:
         return float('inf')
 
-    avg_loss = total_loss / total_tokens
+    avg_loss = total_loss / total_samples
 
     if avg_loss > 80.0:
         return float('inf')
